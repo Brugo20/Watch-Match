@@ -30,6 +30,10 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 
   Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final results = await TmdbService.fetchRecommendations(widget.answer);
       setState(() {
@@ -39,11 +43,24 @@ class _ResultScreenState extends State<ResultScreen> {
         _loading = false;
       });
     } catch (e) {
+      // We show a friendly message instead of the raw exception: the
+      // technical one includes the full request URL, which has our TMDB
+      // API key in it, so it shouldn't end up on screen.
       setState(() {
-        _error = 'Could not connect to TMDB:\n$e';
+        _error = _friendlyError(e);
         _loading = false;
       });
     }
+  }
+
+  String _friendlyError(Object e) {
+    final message = e.toString();
+    if (message.contains('SocketException') ||
+        message.contains('Failed host lookup') ||
+        message.contains('Network is unreachable')) {
+      return 'No internet connection.\nCheck your connection and try again.';
+    }
+    return 'Something went wrong getting a recommendation.\nPlease try again in a moment.';
   }
 
   Future<void> _alreadySeen() async {
@@ -116,7 +133,17 @@ class _ResultScreenState extends State<ResultScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(_error!, textAlign: TextAlign.center),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_error!, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _load,
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
         ),
       );
     }
