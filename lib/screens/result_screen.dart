@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/survey_answer.dart';
 import '../models/movie_result.dart';
 import '../services/tmdb_service.dart';
+import 'survey_screen.dart';
 
 /// Asks TMDB for a recommendation using the survey answers and shows one
 /// result at a time, with a button to ask for another ("already seen it").
@@ -80,6 +81,25 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
+  /// Takes the user back to a brand new survey (not just "back": it
+  /// clears the whole navigation stack, so the old answers aren't kept).
+  void _goHome() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => Builder(
+          builder: (innerContext) => SurveyScreen(
+            onFinished: (answer) {
+              Navigator.of(innerContext).push(
+                MaterialPageRoute(builder: (_) => ResultScreen(answer: answer)),
+              );
+            },
+          ),
+        ),
+      ),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -151,6 +171,12 @@ class _ResultScreenState extends State<ResultScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Text("I've already seen this"),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _goHome,
+            icon: const Icon(Icons.home),
+            label: const Text('Back to start'),
           ),
         ],
       ),
