@@ -56,7 +56,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
   }
 
   void _finishPlatforms(List<String> platformNames) {
-    _answer.platforms = platformNames.map((name) => platformProviderIds[name]!).toList();
+    _answer.platforms = platformNames
+        .map((name) => resolveProviderId(name, _answer.country))
+        .toList();
     widget.onFinished(_answer);
   }
 

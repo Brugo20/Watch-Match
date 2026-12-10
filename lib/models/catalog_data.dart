@@ -51,11 +51,27 @@ const List<String> genreList = [
 /// https://api.themoviedb.org/3/watch/providers/movie?api_key=YOUR_KEY&watch_region=US
 const Map<String, String> platformProviderIds = {
   'Netflix': '8',
-  'Amazon Prime Video': '9',
+  'Amazon Prime Video': '9', // Solo válido tal cual para EE. UU.: ver resolveProviderId.
   'Disney+': '337',
   'Max (HBO)': '1899',
   'Apple TV+': '350',
 };
+
+/// TMDB usa un ID de proveedor distinto para "Amazon Prime Video" según el
+/// país: el ID 9 solo tiene catálogo cargado para EE. UU.; para el resto
+/// de países que soporta esta app (y en general fuera de EE. UU.), el
+/// catálogo real de Amazon Prime Video está bajo el ID 119. Si se usa el
+/// ID equivocado, TMDB no da ningún error: simplemente devuelve 0
+/// resultados, como si no hubiera nada disponible.
+///
+/// Esta función devuelve el ID correcto según el país elegido en la
+/// encuesta.
+String resolveProviderId(String platformName, String? countryCode) {
+  if (platformName == 'Amazon Prime Video' && countryCode != 'US') {
+    return '119';
+  }
+  return platformProviderIds[platformName]!;
+}
 
 /// Available countries (ISO 3166-1 code that TMDB uses as watch_region).
 const Map<String, String> countryCodes = {
