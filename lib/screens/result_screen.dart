@@ -16,8 +16,10 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   List<MovieResult> _results = [];
+  final Set<int> _seenIds = {};
   int _index = 0;
   bool _loading = true;
+  bool _loadingMore = false;
   String? _error;
 
   @override
@@ -31,6 +33,7 @@ class _ResultScreenState extends State<ResultScreen> {
       final results = await TmdbService.fetchRecommendations(widget.answer);
       setState(() {
         _results = results;
+        _seenIds.addAll(results.map((m) => m.id));
         _index = 0;
         _loading = false;
       });
@@ -42,16 +45,39 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
-  void _alreadySeen() {
-    setState(() {
-      if (_index < _results.length - 1) {
-        _index++;
-      } else {
-        // Ran out of results on this page: for now we loop back to the
-        // first one. Possible improvement: fetch the next page.
-        _index = 0;
-      }
-    });
+  Future<void> _alreadySeen() async {
+    if (_index < _results.length - 1) {
+      setState(() => _index++);
+      return;
+    }
+
+    // Ran out of the results we already had: ask TMDB for more instead of
+    // looping back to the first one. We exclude everything already shown
+    // so we don't repeat.
+    setState(() => _loadingMore = true);
+    try {
+      final more = await TmdbService.fetchMoreRecommendations(
+        widget.answer,
+        _seenIds,
+      );
+      setState(() {
+        _loadingMore = false;
+        if (more.isNotEmpty) {
+          final nextIndex = _results.length;
+          _results.addAll(more);
+          _seenIds.addAll(more.map((m) => m.id));
+          _index = nextIndex;
+        } else {
+          // TMDB has nothing new left for this filter: loop back as a
+          // last resort.
+          _index = 0;
+        }
+      });
+    } catch (e) {
+      // If the extra request fails, stay on the current result instead of
+      // leaving the screen stuck loading.
+      setState(() => _loadingMore = false);
+    }
   }
 
   @override
@@ -117,8 +143,14 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: _alreadySeen,
-            child: const Text("I've already seen this"),
+            onPressed: _loadingMore ? null : _alreadySeen,
+            child: _loadingMore
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text("I've already seen this"),
           ),
         ],
       ),

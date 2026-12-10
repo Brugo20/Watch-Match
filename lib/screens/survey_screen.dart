@@ -115,8 +115,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
         );
       case _Step.style:
         return _OptionQuestion(
-          question: 'Anime or something more realistic?',
-          options: const ['Anime', 'Realistic', 'Either way'],
+          question: 'Realistic, animated, or anime?',
+          options: const ['Realistic', 'Animated', 'Anime', 'Either way'],
           onSelected: _selectStyle,
         );
       case _Step.genre:
