@@ -6,12 +6,7 @@ import 'package:http/http.dart' as http;
 import '../models/survey_answer.dart';
 import '../models/movie_result.dart';
 import '../models/catalog_data.dart';
-
-/// Pon aquí tu API key de TMDB (developer.themoviedb.org -> tu cuenta ->
-/// API -> "API Key (v3 auth)"). Para un proyecto escolar está bien dejarla
-/// así, en texto; en un proyecto real no se sube una key a un repositorio
-/// público.
-const String tmdbApiKey = '4b43a734e6caae24e11cac297490335b';
+import 'tmdb_api_key.dart';
 
 /// ID de género "Animation" en TMDB (igual para películas y series).
 const int _animationGenreId = 16;

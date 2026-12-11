@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Clave de API de TMDB: nunca se sube al repositorio.
+lib/services/tmdb_api_key.dart
